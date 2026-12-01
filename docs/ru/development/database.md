@@ -4,9 +4,11 @@
 _В alpha не используется, по-умолчанию создается один склад `Мой склад`_
 ```sql
 CREATE TABLE public.warehouses (
-    id        serial CONSTRAINT warehouses_pk PRIMARY KEY, 
-    name      varchar(100)          NOT NULL -- название склада
-)
+               id   serial CONSTRAINT warehouses_pk PRIMARY KEY,
+               name varchar(100) NOT NULL, -- название склада
+               created_by int NULL,
+               updated_by int NULL
+);
 ```
 
 ### 2.1. Зоны склада (`zones`)

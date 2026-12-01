@@ -49,6 +49,7 @@ plugins:
           # Навигация для русской версии (смотрит в docs/ru/)
           nav:
             - Главная: index.md
+            - Топология: warehouse/topology.md
             - Разработка: development/index.md
             - О проекте: about.md
 

@@ -210,3 +210,56 @@ body[data-md-color-scheme="default"] .md-typeset code:not(pre code) {
 .md-typeset .headerlink:focus {
     color: #B87314 !important;
 }
+
+
+/* === ТАБЛИЦЫ В СТИЛЕ LYNWAY === */
+
+/* Обертка таблицы: скругление и четкая рамка */
+.md-typeset table:not([class]) {
+    border: 1px solid var(--md-default-fg-color--lightest) !important;
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: none !important;
+    font-size: 0.78rem;
+}
+
+/* Шапка таблицы (thead) */
+.md-typeset table:not([class]) thead tr {
+    background-color: var(--md-code-bg-color) !important;
+    border-bottom: 2px solid #B87314 !important; /* Янтарный разделитель под шапкой */
+}
+
+.md-typeset table:not([class]) th {
+    color: var(--md-default-fg-color--light) !important;
+    font-weight: 600;
+    text-transform: uppercase;
+    font-size: 0.7rem;
+    letter-spacing: 0.04em;
+    padding: 12px 16px !important;
+    border-bottom: none !important;
+}
+
+/* Ячейки тела таблицы */
+.md-typeset table:not([class]) td {
+    padding: 11px 16px !important;
+    border-top: 1px solid var(--md-default-fg-color--lightest) !important;
+    vertical-align: middle;
+}
+
+/* ТЕМНАЯ ТЕМА: фон строк и легкая подсветка при наведении */
+body[data-md-color-scheme="slate"] .md-typeset table:not([class]) tbody tr {
+    background-color: #111110 !important;
+}
+
+body[data-md-color-scheme="slate"] .md-typeset table:not([class]) tbody tr:hover {
+    background-color: #181816 !important;
+}
+
+/* СВЕТЛАЯ ТЕМА: белые строки и теплый серый ховер */
+body[data-md-color-scheme="default"] .md-typeset table:not([class]) tbody tr {
+    background-color: #FFFFFF !important;
+}
+
+body[data-md-color-scheme="default"] .md-typeset table:not([class]) tbody tr:hover {
+    background-color: #EAEAE5 !important;
+}

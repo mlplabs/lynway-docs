@@ -258,11 +258,15 @@ body[data-md-color-scheme="slate"] .md-typeset table:not([class]) tbody tr:hover
     background-color: #181816 !important;
 }
 
-/* СВЕТЛАЯ ТЕМА: белые строки и теплый серый ховер */
+/* СВЕТЛАЯ ТЕМА: фон таблицы в тон странице (#F4F4F1), шапка и ховер чуть темнее (#EAEAE5) */
+body[data-md-color-scheme="default"] .md-typeset table:not([class]) thead tr {
+    background-color: #EAEAE5 !important;
+}
+
 body[data-md-color-scheme="default"] .md-typeset table:not([class]) tbody tr {
-    background-color: #FFFFFF !important;
+    background-color: #F4F4F1 !important;
 }
 
 body[data-md-color-scheme="default"] .md-typeset table:not([class]) tbody tr:hover {
-    background-color: #EAEAE5 !important;
+    background-color: #E6E6E0 !important;
 }

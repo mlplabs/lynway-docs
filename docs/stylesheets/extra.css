@@ -165,3 +165,23 @@
 .md-typeset .success > summary::before {
     background-color: #2E9E5B !important;
 }
+
+/* В темной теме: темнее основного фона #090908 (глубокий черный #040403 + тонкая рамка) */
+[data-md-color-scheme="slate"] .md-typeset :not(pre) > code {
+    background-color: #040403 !important;
+    color: #E5A03B !important; /* Слегка осветленный янтарный, чтобы код легко читался в тексте */
+    border: 1px solid #262623;
+    border-radius: 4px;
+    padding: 0.12em 0.4em;
+    box-shadow: none !important;
+}
+
+/* В светлой теме: темнее фона страницы #F4F4F1 (теплый светло-графитовый #E6E6E0) */
+[data-md-color-scheme="default"] .md-typeset :not(pre) > code {
+    background-color: #E6E6E0 !important;
+    color: #1C1C19 !important;
+    border: 1px solid #D4D4CC;
+    border-radius: 4px;
+    padding: 0.12em 0.4em;
+    box-shadow: none !important;
+}

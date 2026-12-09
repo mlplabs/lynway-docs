@@ -2,30 +2,30 @@ site_url: https://docs.lynway.org
 site_name: Lynway Docs
 site_description: 'Lynway WMS project documentation'
 
-# Настройка темы
+
 theme:
   name: material
-  language: en # Дефолтный язык интерфейса
+  language: en
   features:
-#    - navigation.tabs # Навигация в виде табов
-    - navigation.sections # Секции в навигации
-    - toc.integrate # Интегрировать оглавление страницы в навигацию
-    - search.suggest # Подсказки при поиске
-    - content.code.copy # Кнопка "копировать" для блоков кода
-  # Настраиваем палитру и переключатель тем
+    - navigation.sections
+    - toc.integrate
+    - search.suggest
+    - content.code.copy
   palette:
-    - scheme: default # Светлая тема
-      primary: 'indigo'
-      accent: 'indigo'
-      toggle:
-        icon: material/brightness-7
-        name: Переключиться на темную тему
-    - scheme: slate # Темная тема
-      primary: 'indigo'
-      accent: 'indigo'
+    # Темная тема по умолчанию
+    - scheme: slate
+      primary: custom
+      accent: custom
       toggle:
         icon: material/brightness-4
         name: Переключиться на светлую тему
+    # Светлая тема
+    - scheme: default
+      primary: custom
+      accent: custom
+      toggle:
+        icon: material/brightness-7
+        name: Переключиться на темную тему
 
 
 plugins:
@@ -61,4 +61,11 @@ markdown_extensions:
   - pymdownx.tabbed: # Табы
       alternate_style: true
       
-      
+
+
+# Подключаем наши цвета и скрипт синхронизации темы с визитки
+extra_css:
+  - stylesheets/extra.css
+
+extra_javascript:
+  - javascripts/theme-sync.js

@@ -1,0 +1,309 @@
+body {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+/* ==========================================================================
+   1. ПЕРЕМЕННЫЕ ТЕМ (LYNWAY MONOCHROME + AMBER #B87314)
+   ========================================================================== */
+
+/* Светлая тема */
+[data-md-color-scheme="default"] {
+    --md-primary-fg-color: #111110;
+    --md-primary-fg-color--light: #262623;
+    --md-primary-fg-color--dark: #090908;
+    --md-primary-bg-color: #F5F5F3;
+
+    --md-accent-fg-color: #B87314;
+    --md-accent-fg-color--transparent: rgba(184, 115, 20, 0.12);
+
+    --md-default-bg-color: #F4F4F1;
+    --md-default-fg-color: #1C1C19;
+    --md-default-fg-color--light: #5C5C56;
+    --md-default-fg-color--lighter: #8C8C84;
+    --md-default-fg-color--lightest: #D4D4CC;
+
+    --md-code-bg-color: #EAEAE5;
+    --md-code-fg-color: #1C1C19;
+    --md-typeset-a-color: #B87314;
+}
+
+/* Темная тема (основная) */
+[data-md-color-scheme="slate"] {
+    --md-primary-fg-color: #111110;
+    --md-primary-fg-color--light: #181816;
+    --md-primary-fg-color--dark: #090908;
+    --md-primary-bg-color: #F5F5F3;
+
+    --md-accent-fg-color: #B87314;
+    --md-accent-fg-color--transparent: rgba(184, 115, 20, 0.15);
+
+    --md-default-bg-color: #090908;
+    --md-default-fg-color: #F5F5F3;
+    --md-default-fg-color--light: #A8A8A2;
+    --md-default-fg-color--lighter: #6E6E68;
+    --md-default-fg-color--lightest: #262623;
+
+    --md-code-bg-color: #111110;
+    --md-code-fg-color: #F5F5F3;
+    --md-typeset-a-color: #B87314;
+}
+
+
+/* ==========================================================================
+   2. ШАПКА И НАВИГАЦИЯ
+   ========================================================================== */
+
+.md-header {
+    border-bottom: 1px solid #262623;
+    box-shadow: none !important;
+}
+
+.md-nav__link--active {
+    color: #B87314 !important;
+    font-weight: 600;
+}
+
+
+/* ==========================================================================
+   3. ЗАГОЛОВКИ 2 И 3 УРОВНЯ (## и ###)
+   ========================================================================== */
+
+.md-typeset h2 {
+    border-left: 3px solid #B87314;
+    border-bottom: 1px solid var(--md-default-fg-color--lightest);
+    padding: 2px 0 8px 12px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+}
+
+.md-typeset h3 {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 600;
+}
+
+.md-typeset h3::before {
+    content: "";
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    background-color: #B87314;
+    border-radius: 1px;
+    flex-shrink: 0;
+}
+
+.md-typeset .headerlink:hover,
+.md-typeset .headerlink:focus {
+    color: #B87314 !important;
+}
+
+
+/* ==========================================================================
+   4. БЛОКИ КОДА И СТРОЧНЫЙ КОД В КАВЫЧКАХ (`code`)
+   ========================================================================== */
+
+.md-typeset pre > code {
+    border: 1px solid var(--md-default-fg-color--lightest);
+    border-radius: 6px;
+}
+
+/* Светлая тема: приглушенный фон блоков кода (#EAEAE5) и строчного кода (#E2E2DC) */
+body[data-md-color-scheme="default"] .md-typeset pre > code,
+body[data-md-color-scheme="default"] .md-typeset .highlight pre,
+body[data-md-color-scheme="default"] .md-typeset .highlighttable {
+    background-color: #EAEAE5 !important;
+    border-color: #D4D4CC !important;
+}
+
+body[data-md-color-scheme="default"] .md-typeset code:not(pre code) {
+    background-color: #E2E2DC !important;
+    color: #1C1C19 !important;
+    border: 1px solid #CECEC6;
+    border-radius: 4px;
+    padding: 0.1em 0.4em;
+    box-shadow: none !important;
+}
+
+body[data-md-color-scheme="default"] .md-clipboard {
+    color: #5C5C56 !important;
+}
+
+body[data-md-color-scheme="default"] .md-clipboard:hover {
+    color: #B87314 !important;
+}
+
+
+/* ==========================================================================
+   5. ТАБЛИЦЫ (MARKDOWN)
+   ========================================================================== */
+
+.md-typeset table:not([class]) {
+    border: 1px solid var(--md-default-fg-color--lightest) !important;
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: none !important;
+    font-size: 0.78rem;
+}
+
+.md-typeset table:not([class]) th {
+    color: var(--md-default-fg-color) !important;
+    font-weight: 600;
+    text-transform: uppercase;
+    font-size: 0.7rem;
+    letter-spacing: 0.04em;
+    padding: 12px 16px !important;
+    border-bottom: 2px solid #B87314 !important;
+}
+
+.md-typeset table:not([class]) td {
+    padding: 11px 16px !important;
+    border-top: 1px solid var(--md-default-fg-color--lightest) !important;
+    vertical-align: middle;
+}
+
+.md-typeset table:not([class]) tbody tr:first-child td {
+    border-top: none !important;
+}
+
+/* Темная тема таблиц */
+body[data-md-color-scheme="slate"] .md-typeset table:not([class]) th {
+    background-color: #181816 !important;
+}
+
+body[data-md-color-scheme="slate"] .md-typeset table:not([class]) td {
+    background-color: #111110 !important;
+}
+
+body[data-md-color-scheme="slate"] .md-typeset table:not([class]) tbody tr:hover td {
+    background-color: #181816 !important;
+}
+
+/* Светлая тема таблиц */
+body[data-md-color-scheme="default"] .md-typeset table:not([class]) th {
+    background-color: #E6E6E0 !important;
+}
+
+body[data-md-color-scheme="default"] .md-typeset table:not([class]) td {
+    background-color: #F4F4F1 !important;
+}
+
+body[data-md-color-scheme="default"] .md-typeset table:not([class]) tbody tr:hover td {
+    background-color: #EAEAE5 !important;
+}
+
+
+/* ==========================================================================
+   6. БЛОКИ ПРЕДУПРЕЖДЕНИЙ (ADMONITIONS)
+   ========================================================================== */
+
+.md-typeset .admonition,
+.md-typeset details {
+    background-color: var(--md-code-bg-color) !important;
+    border: 1px solid var(--md-default-fg-color--lightest) !important;
+    border-left-width: 4px !important;
+    border-radius: 6px;
+    box-shadow: none !important;
+}
+
+/* NOTE / INFO / ABSTRACT / TIP -> Янтарный #B87314 */
+.md-typeset .admonition.note,
+.md-typeset details.note,
+.md-typeset .admonition.info,
+.md-typeset details.info,
+.md-typeset .admonition.abstract,
+.md-typeset details.abstract,
+.md-typeset .admonition.tip,
+.md-typeset details.tip {
+    border-left-color: #B87314 !important;
+}
+
+.md-typeset .note > .admonition-title,
+.md-typeset .note > summary,
+.md-typeset .info > .admonition-title,
+.md-typeset .info > summary,
+.md-typeset .abstract > .admonition-title,
+.md-typeset .abstract > summary,
+.md-typeset .tip > .admonition-title,
+.md-typeset .tip > summary {
+    background-color: rgba(184, 115, 20, 0.12) !important;
+    color: var(--md-default-fg-color) !important;
+}
+
+.md-typeset .note > .admonition-title::before,
+.md-typeset .note > summary::before,
+.md-typeset .info > .admonition-title::before,
+.md-typeset .info > summary::before,
+.md-typeset .abstract > .admonition-title::before,
+.md-typeset .abstract > summary::before,
+.md-typeset .tip > .admonition-title::before,
+.md-typeset .tip > summary::before {
+    background-color: #B87314 !important;
+}
+
+/* WARNING / CAUTION -> Янтарный #B87314 */
+.md-typeset .admonition.warning,
+.md-typeset details.warning,
+.md-typeset .admonition.caution,
+.md-typeset details.caution {
+    border-left-color: #B87314 !important;
+}
+
+.md-typeset .warning > .admonition-title,
+.md-typeset .warning > summary,
+.md-typeset .caution > .admonition-title,
+.md-typeset .caution > summary {
+    background-color: rgba(184, 115, 20, 0.16) !important;
+}
+
+.md-typeset .warning > .admonition-title::before,
+.md-typeset .warning > summary::before,
+.md-typeset .caution > .admonition-title::before,
+.md-typeset .caution > summary::before {
+    background-color: #B87314 !important;
+}
+
+/* DANGER / FAILURE / BUG -> Терракотово-красный #C94624 */
+.md-typeset .admonition.danger,
+.md-typeset details.danger,
+.md-typeset .admonition.failure,
+.md-typeset details.failure,
+.md-typeset .admonition.bug,
+.md-typeset details.bug {
+    border-left-color: #C94624 !important;
+}
+
+.md-typeset .danger > .admonition-title,
+.md-typeset .danger > summary,
+.md-typeset .failure > .admonition-title,
+.md-typeset .failure > summary,
+.md-typeset .bug > .admonition-title,
+.md-typeset .bug > summary {
+    background-color: rgba(201, 70, 36, 0.14) !important;
+}
+
+.md-typeset .danger > .admonition-title::before,
+.md-typeset .danger > summary::before,
+.md-typeset .failure > .admonition-title::before,
+.md-typeset .failure > summary::before,
+.md-typeset .bug > .admonition-title::before,
+.md-typeset .bug > summary::before {
+    background-color: #C94624 !important;
+}
+
+/* SUCCESS / CHECK -> Приглушенный зеленый #2E9E5B */
+.md-typeset .admonition.success,
+.md-typeset details.success {
+    border-left-color: #2E9E5B !important;
+}
+
+.md-typeset .success > .admonition-title,
+.md-typeset .success > summary {
+    background-color: rgba(46, 158, 91, 0.14) !important;
+}
+
+.md-typeset .success > .admonition-title::before,
+.md-typeset .success > summary::before {
+    background-color: #2E9E5B !important;
+}

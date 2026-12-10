@@ -6,6 +6,9 @@ site_description: 'Lynway WMS project documentation'
 theme:
   name: material
   language: en
+  font:
+    text: Inter
+    code: JetBrains Mono
   features:
     - navigation.sections
     - toc.integrate

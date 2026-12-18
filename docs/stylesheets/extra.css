@@ -64,6 +64,11 @@ body {
     font-weight: 600;
 }
 
+.md-header__button.md-logo img,
+.md-header__button.md-logo svg {
+    fill: revert;
+    color: revert;
+}
 
 /* ==========================================================================
    3. ЗАГОЛОВКИ 2 И 3 УРОВНЯ (## и ###)

@@ -6,6 +6,7 @@ site_description: 'Lynway WMS project documentation'
 theme:
   name: material
   favicon: assets/images/favicon.svg
+  logo: assets/images/logo.svg
   language: en
   font:
     text: Inter

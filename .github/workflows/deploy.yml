@@ -39,22 +39,19 @@ jobs:
           push: true
           tags: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME_LC }}:${{ github.sha }}
 
-      - name: Copy docker-compose to VPS
-        uses: appleboy/scp-action@v0.1.8
-        with:
-          host: ${{ secrets.DEPLOY_HOST }}
-          username: ${{ secrets.DEPLOY_USER }}
-          key: ${{ secrets.SSH_PRIVATE_KEY }}
-          source: "deploy/docker-compose.yml"
-          target: "~/"
-          strip_components: 1
-
-      - name: Rename compose file and deploy stack on VPS
-        uses: appleboy/ssh-action@v1.0.3
-        with:
-          host: ${{ secrets.DEPLOY_HOST }}
-          username: ${{ secrets.DEPLOY_USER }}
-          key: ${{ secrets.SSH_PRIVATE_KEY }}
-          script: |
-            mv ~/docker-compose.yml ~/docker-compose.lynway-docs.yml
-            IMAGE_NAME=${{ env.REGISTRY }}/${{ env.IMAGE_NAME_LC }} IMAGE_TAG=${{ github.sha }} docker stack deploy -c ~/docker-compose.lynway-docs.yml lynway-docs
+      - name: Deploy stack to VPS
+        env:
+          SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
+        run: |
+          if [ -z "$SSH_PRIVATE_KEY" ]; then
+            echo "ОШИБКА: секрет SSH_PRIVATE_KEY пустой!"
+            exit 1
+          fi
+          mkdir -p ~/.ssh
+          echo "$SSH_PRIVATE_KEY" | tr -d '\r' > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          ssh-keyscan -H "$DEPLOY_HOST" >> ~/.ssh/known_hosts
+          scp deploy/docker-compose.yml "$DEPLOY_USER@$DEPLOY_HOST:~/docker-compose.lynway-docs.yml"
+          ssh "$DEPLOY_USER@$DEPLOY_HOST" "IMAGE_NAME=${{ env.REGISTRY }}/${{ env.IMAGE_NAME_LC }} IMAGE_TAG=${{ github.sha }} docker stack deploy -c ~/docker-compose.lynway-docs.yml lynway-docs"

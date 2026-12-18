@@ -1,0 +1,34 @@
+version: "3.8"
+
+services:
+  docs:
+    image: ${IMAGE_NAME}:${IMAGE_TAG}
+    networks:
+      - infra_internal_net
+    deploy:
+      replicas: 1
+      update_config:
+        parallelism: 1
+        delay: 10s
+        order: start-first
+      labels:
+        - "traefik.enable=true"
+        - "traefik.docker.network=infra_internal_net"
+
+        # Основной HTTPS роутер (порт 443)
+        - "traefik.http.routers.lynway-docs.rule=Host(`docs.lynway.org`)"
+        - "traefik.http.routers.lynway-docs.entrypoints=websecure"
+        - "traefik.http.routers.lynway-docs.tls=true"
+        - "traefik.http.routers.lynway-docs.tls.certresolver=myresolver"
+        - "traefik.http.services.lynway-docs.loadbalancer.server.port=80"
+
+        # HTTP роутер (порт 80) для редиректа на HTTPS
+        - "traefik.http.routers.lynway-docs-http.rule=Host(`docs.lynway.org`)"
+        - "traefik.http.routers.lynway-docs-http.entrypoints=web"
+        - "traefik.http.routers.lynway-docs-http.middlewares=lynway-docs-https-redirect"
+        - "traefik.http.middlewares.lynway-docs-https-redirect.redirectscheme.scheme=https"
+        - "traefik.http.middlewares.lynway-docs-https-redirect.redirectscheme.permanent=true"
+
+networks:
+  infra_internal_net:
+    external: true

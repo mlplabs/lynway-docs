@@ -1,8 +1,11 @@
-## QR Code Protocol (Smart Payload)
+# Barcodes
 
-A unified format for generating labels on the server and parsing them via camera on Android:
+A single Smart Payload format is used for labels and scanning.
 
 - Item: `wms://itm/{id_or_code}`
-- Zone / Bin (Cell): `wms://cel/{code}`
-- Container / LPN: `wms://cnt/{code}`
-- *Android Behavior:* The prefix allows the system to immediately identify the object type (e.g., it will prevent an item from being scanned into a "Target Bin" field). Standard manufacturer barcodes (such as EAN-13) are sent to the API as-is.
+- Zone or cell: `wms://cel/{code}`
+- Container or LPN: `wms://cnt/{code}`
+
+The Android app determines the object type by the prefix. For example, it will not allow scanning an item into the "Target Cell" field.
+
+Factory barcodes (EAN-13 and others) are sent to the API as-is.

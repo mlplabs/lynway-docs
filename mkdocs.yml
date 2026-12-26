@@ -13,7 +13,8 @@ theme:
     code: JetBrains Mono
   features:
     - navigation.sections
-    - toc.integrate
+    - navigation.indexes
+    - toc.follow
     - search.suggest
     - content.code.copy
   palette:
@@ -37,25 +38,50 @@ plugins:
   - search
   - i18n:
       docs_structure: folder # Переключаем плагин в режим папок
-      languages: # ИСПРАВЛЕНО: теперь это список (с дефисами перед - locale)
+      languages:
         - locale: en
           name: English
           build: true
           default: true
-          # Навигация для английской версии (смотрит в docs/en/)
           nav:
             - Home: index.md
-            - Development: development/index.md
+            - Getting Started:
+                - Overview: getting-started/index.md
+                - Quick Start: getting-started/quick-start.md
+                - Installation: getting-started/installation.md
+                - Configuration: getting-started/configuration.md
+            - User Guide:
+                - Overview: user-guide/index.md
+                - Warehouse Topology: user-guide/topology.md
+            - Development:
+                - Overview: development/index.md
+                - Architecture: development/architecture.md
+                - Authentication: development/auth.md
+                - Database Schema: development/database.md
+                - Barcodes: development/barcodes.md
+                - API: development/api.md
             - About: about.md
-            
+
         - locale: ru
           name: Русский
           build: true
-          # Навигация для русской версии (смотрит в docs/ru/)
           nav:
             - Главная: index.md
-            - Топология: warehouse/topology.md
-            - Разработка: development/index.md
+            - Начало работы:
+                - Обзор: getting-started/index.md
+                - Быстрый старт: getting-started/quick-start.md
+                - Установка: getting-started/installation.md
+                - Конфигурация: getting-started/configuration.md
+            - Руководство пользователя:
+                - Обзор: user-guide/index.md
+                - Топология склада: user-guide/topology.md
+            - Разработка:
+                - Обзор: development/index.md
+                - Архитектура: development/architecture.md
+                - Авторизация: development/auth.md
+                - База данных: development/database.md
+                - Штрих-коды: development/barcodes.md
+                - API: development/api.md
             - О проекте: about.md
 
 # Расширения для Markdown

@@ -1,13 +1,13 @@
-## О проекте
+# О проекте
 
-Проект с открытым исходным кодом.   
+Lynway WMS — проект с открытым исходным кодом.
 
-Лицензия: AGPL-3.0  
+Лицензия: AGPL-3.0.
 
-Репозитории:  
+Репозитории:
 
-- бэк: https://github.com/mlplabs/lynway-wms  
-- агент печати: https://github.com/mlplabs/lynway-print-agent  
-- эта документация: https://github.com/mlplabs/lynway-docs  
+- бэкенд: https://github.com/mlplabs/lynway-wms
+- агент печати: https://github.com/mlplabs/lynway-print-agent
+- документация: https://github.com/mlplabs/lynway-docs
 
-Автор: Михаил Лапшов / mikelpsv@gmail.com / @Mike_Lp  
+Автор: Михаил Лапшов / mikelpsv@gmail.com / @Mike_Lp

@@ -1,11 +1,23 @@
-# About the Project
-Lynway WMS was conceived as a simple warehouse management system featuring bin-location tracking.
-It is an open-source project designed for personal use and small businesses.
-The primary goal: an easy start, with the flexibility for further fine-tuning.
+# Lynway WMS
+
+Lynway WMS is a simple warehouse management system with bin-location tracking.
+It is an open-source project. You can use it at home or in a small business.
+The main goal is a quick start and clear setup.
 
 ## Basic Principles
-- The system must be ready to use right out of the box; a default warehouse and a default storage zone are created upon initial setup.
-- It must support the storage of containers, individual products, or products within containers.
-- The "Find, Clone, or Create"* principle: allows for on-the-fly product lookup; if key fields of a selected product are modified, a new clone—inheriting the original's attributes—is created, rather than overwriting the original entry.
 
-## For Developers
+- The system works right after startup. On the first start it creates a warehouse, zones, and the `admin` user.
+- You can store items separately, containers separately, or items inside containers.
+- The "Find, Clone or Create" principle: you can search for items on the fly. If you change key item fields, the system creates a new item with the new attributes instead of overwriting the old one.
+
+## Getting Started
+
+- [Quick Start](getting-started/quick-start.md) — start the system in a few minutes.
+- [Installation](getting-started/installation.md) — requirements and startup options.
+- [Configuration](getting-started/configuration.md) — environment variables and defaults.
+
+## Documentation
+
+- [User Guide](user-guide/index.md) — how the warehouse is organized and how to work with it.
+- [Development](development/index.md) — architecture, API, database, and other technical topics.
+- [About](about.md) — license, repositories, and contacts.

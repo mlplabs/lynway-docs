@@ -1,0 +1,71 @@
+# Installation
+
+This section describes the requirements and general installation steps for Lynway WMS.
+
+## Requirements
+
+- PostgreSQL 16.
+- Go 1.25 or newer if you run the service from source.
+- Docker and Docker Compose if you run the database in a container.
+
+## Database Setup
+
+The service needs an empty PostgreSQL database and a user with access to it.
+Connection parameters are set with environment variables:
+
+```env
+DB_HOST=localhost
+DB_PORT=5432
+DB_USERNAME=wms_user
+DB_PASSWORD=wms_pass
+DB_NAME=wms_db
+```
+
+If you use `docker-compose.yml` from the repository, the database and user are already configured, and the database port is published on `5001`.
+
+## Starting the Service
+
+You can run the service from source:
+
+```bash
+go run ./cmd/lynway-wms
+```
+
+Or build a binary and run it:
+
+```bash
+go build -o ./.build/lynway-wms ./cmd/lynway-wms
+./.build/lynway-wms
+```
+
+The `.env` file in the working directory is loaded automatically.
+
+On the first start the service:
+
+- creates database tables using embedded migrations;
+- creates a warehouse, system zones, and the `admin` user with the `admin` password;
+- generates a JWT secret if `AUTH_JWT_SECRET` is not set.
+
+Warehouse, zone, and administrator names are created in the language from `DEFAULT_LANG`.
+
+## Checking Startup
+
+After startup, check the following:
+
+- `GET http://localhost:8128/health` should return `OK`;
+- `GET http://localhost:8128/api/v1/system/info` should return system information;
+- the web UI is available at `http://localhost:8128/`.
+
+## Service Data
+
+By default the service stores data in `./.data` (the `STORAGE_BASE_DIR` variable). This directory contains uploaded images and the generated JWT secret.
+
+Keep this directory when updating or moving the service.
+
+## Upgrade
+
+1. Get the new version of the code or binary.
+2. Restart the service.
+3. On startup the service applies new migrations automatically.
+
+Before upgrading, it is recommended to back up the database and the `.data` directory.

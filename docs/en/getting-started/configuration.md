@@ -60,5 +60,5 @@ If `AUTH_JWT_SECRET` is not set, the service generates a random secret on the fi
 
 | Variable | Default | Description |
 |---|---|---|
-| `WHS_CELL_NAME_TEMPLATE` | `%02d-%02d-%03d-%02d-%02d` | Cell name template |
+| `WHS_CELL_NAME_TEMPLATE` | `%02d-%01d-%02d-%03d-%02d-%02d` | Cell name template. Field order: zone, section (block), passage, rack, floor, number. Section is one digit (`0–9`) |
 | `WHS_MAX_ITEM_IMAGES` | `6` | Maximum number of item photos |

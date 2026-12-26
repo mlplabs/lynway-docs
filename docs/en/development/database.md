@@ -39,7 +39,7 @@ A cell is a specific storage location inside a zone. Coordinates define the cell
 | `zone_id` | `integer` | `0` | Reference to the zone (`zones.id`) |
 | `passage_id` | `integer` | `0` | Passage or aisle |
 | `rack_id` | `integer` | `0` | Rack or shelf |
-| `section_id` | `integer` | `0` | Block or section |
+| `section_id` | `integer` | `0` | Section (block) — group of passages |
 | `floor` | `integer` | `0` | Floor or tier |
 | `number` | `integer` | `0` | Sequence number on the rack |
 | `sz_length` | `integer` | `0` | Cell length. Planned for v1.2 |

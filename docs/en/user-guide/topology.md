@@ -4,9 +4,9 @@
 
 * **Warehouse** — a physical warehouse.
 * **Warehouse zone** — a logical area of the warehouse for specific operations: receiving, storage, or dispatch.
+* **Section (block)** — a group of passages.
 * **Passage** — an aisle between rows of racks.
 * **Rack** — a rack structure along a passage.
-* **Section** — a vertical bay (section) of a rack or a functional block for grouping shelves.
 * **Floor** — a tier (shelf level) by height.
 * **Cell number** — a sequence number of a cell on a shelf.
 * **Cell** — a specific addressed storage location.
@@ -30,7 +30,7 @@ Receiving and dispatch zones are usually located on opposite sides of the wareho
 
 Inside a zone, cells are organized by a coordinate hierarchy: **Section → Passage → Rack → Floor → Cell number**.
 * Racks along a passage are usually marked by even and odd sides, and numbering starts from the beginning of the passage.
-* When searching for stock and building a picking route, the system sorts cells from lower coordinates to higher ones (by passage, rack, section, floor, and cell number). This lets an employee follow the route without extra returns.
+* When searching for stock and building a picking route, the system sorts cells from lower coordinates to higher ones (by section, passage, rack, floor, and cell number). This lets an employee follow the route without extra returns.
 
 ---
 
@@ -38,13 +38,13 @@ Inside a zone, cells are organized by a coordinate hierarchy: **Section → Pass
 
 By default, a cell name is built from its topology coordinates in the warehouse:
 ```
-Example: (1)-02-03-004-05-06
-         1 — warehouse ID (optional)
-            02 — zone code (`01–99`)
-               03 — passage number (`01–99`)
-                  004 — rack number (`001–999`)
-                      05 — floor / tier (`01–99`)
-                         06 — cell sequence number on the shelf (`01–99`)
+Example: 02-1-03-004-05-06
+         02 — zone code (`01–99`)
+          1 — section / block (`0–9`)
+           03 — passage number (`01–99`)
+            004 — rack number (`001–999`)
+              05 — floor / tier (`01–99`)
+                06 — cell sequence number on the shelf (`01–99`)
 ```
 A cell name can be replaced with any custom name (for example, for small warehouses or virtual storage locations). This does not break system operation, but search and routing still use the numeric topology coordinates.
 ---

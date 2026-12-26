@@ -39,7 +39,7 @@
 | `zone_id` | `integer` | `0` | Ссылка на зону (`zones.id`) |
 | `passage_id` | `integer` | `0` | Проезд или проход |
 | `rack_id` | `integer` | `0` | Стеллаж или полка |
-| `section_id` | `integer` | `0` | Блок или секция |
+| `section_id` | `integer` | `0` | Секция (блок) — группировка проездов |
 | `floor` | `integer` | `0` | Этаж или ярус |
 | `number` | `integer` | `0` | Порядковый номер на стеллаже |
 | `sz_length` | `integer` | `0` | Длина ячейки. Задел на v1.2 |

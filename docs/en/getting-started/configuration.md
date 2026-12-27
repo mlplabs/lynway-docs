@@ -60,5 +60,28 @@ If `AUTH_JWT_SECRET` is not set, the service generates a random secret on the fi
 
 | Variable | Default | Description |
 |---|---|---|
-| `WHS_CELL_NAME_TEMPLATE` | `%02d-%01d-%02d-%03d-%02d-%02d` | Cell name template. Field order: zone, section (block), passage, rack, floor, number. Section is one digit (`0–9`) |
+| `WHS_CELL_NAME_TEMPLATE` | `{zone:02}-{section:1}-{passage:02}-{rack:03}-{floor:02}-{number:02}` | Cell name template |
 | `WHS_MAX_ITEM_IMAGES` | `6` | Maximum number of item photos |
+
+### Cell Name Template
+
+The template uses named fields:
+
+- `zone` — zone;
+- `section` — section (block);
+- `passage` — passage;
+- `rack` — rack;
+- `floor` — floor;
+- `number` — cell number.
+
+Field format: `{field}` or `{field:NN}`. In the second case, the value is padded with zeros to width `NN` (`1–6`). If the value is longer than the width, it is printed in full.
+
+The template may contain any characters, including Cyrillic and spaces. Newlines and control characters are forbidden. The template is checked when the service starts: if it is invalid, the service does not start.
+
+Examples:
+
+- `{zone:02}-{section:1}-{passage:02}-{rack:03}-{floor:02}-{number:02}` -> `02-1-03-004-05-06`;
+- `{rack:02}-{floor:02}-{number:02}` -> `04-05-06` — for a small warehouse without zones, sections, and passages;
+- `Place {number:03}` -> `Place 006` — for personal storage.
+
+> **Important:** if you remove a field that distinguishes cells (for example, `section` or `passage`) from the template, several cells may get the same name. This can be confusing on printed labels and in lists. For a small warehouse this is acceptable: for example, if you work within one passage, you can omit the section and passage, and if you use one zone, you can omit `zone` as well.

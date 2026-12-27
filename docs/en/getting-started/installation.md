@@ -11,7 +11,7 @@ This section describes the requirements and general installation steps for Lynwa
 ## Database Setup
 
 The service needs an empty PostgreSQL database and a user with access to it.
-Connection parameters are set with environment variables:
+Connection parameters are set with environment variables, for example:
 
 ```env
 DB_HOST=localhost

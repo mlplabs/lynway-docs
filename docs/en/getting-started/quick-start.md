@@ -21,7 +21,7 @@ This section helps you start Lynway WMS locally.
 
    ```env
    DB_HOST=localhost
-   DB_PORT=5001
+   DB_PORT=5432
    DB_USERNAME=wms_user
    DB_PASSWORD=wms_pass
    DB_NAME=wms_db

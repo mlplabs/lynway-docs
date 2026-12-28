@@ -51,6 +51,7 @@ The name is built using the `WHS_CELL_NAME_TEMPLATE` template (see [Configuratio
 A cell name can be replaced with any custom name (for example, for small warehouses or virtual storage locations). This does not break system operation, but search and routing still use the numeric topology coordinates.
 
 > **Important:** if you remove a field that distinguishes cells (for example, section or passage) from the template, several cells may get the same name. This can be confusing on printed labels and in lists. For a small warehouse or personal storage this is acceptable: for example, if you work within one passage, you can omit the section and passage, and if you use one zone, you can omit the zone as well.
+
 ---
 
 ## Storage and Non-Addressed Mode

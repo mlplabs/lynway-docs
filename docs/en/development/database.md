@@ -234,7 +234,7 @@ The `idx_operations_inbox_created_at` index — on `created_at`.
 
 ## Countries (`countries`)
 
-Static country reference table from the `00002_countries` migration. It is filled on the first start. Names are stored in Latin script (English); there are no translations in the database.
+Static country reference table. It is filled on the first start. Names are stored in Latin script (English); there are no translations in the database.
 
 | Column | Type | Default | Description |
 |---|---|---|---|
@@ -244,7 +244,7 @@ Static country reference table from the `00002_countries` migration. It is fille
 
 ## Lots (`item_lots`)
 
-Minimal reference table from the `00006_item_lots` migration for future lot tracking. The lot model is not fixed yet, so the table contains only required fields. There is intentionally no reference from `storage.lot_id`.
+Minimal reference table for future lot tracking. The lot model is not fixed yet, so the table contains only required fields. There is intentionally no reference from `storage.lot_id`.
 
 | Column | Type | Default | Description |
 |---|---|---|---|
@@ -253,7 +253,7 @@ Minimal reference table from the `00006_item_lots` migration for future lot trac
 
 ## Serials (`item_serials`)
 
-Reference table for serialized items from the `00003_item_serials` migration for future tracking. There are no foreign keys. Only `id` and `name` are required.
+Reference table for serialized items for future tracking. There are no foreign keys. Only `id` and `name` are required.
 
 | Column | Type | Default | Description |
 |---|---|---|---|
@@ -271,7 +271,7 @@ The `idx_item_serials_item_id` index — on `item_id`.
 
 ## Logistic Units (`logistic_units`)
 
-The table was moved from the `00001_init` migration to the `00005_logistics_tracking` migration. It stores boxes and pallets with SSCC codes.
+It stores boxes and pallets with SSCC codes.
 
 | Column | Type | Default | Description |
 |---|---|---|---|
@@ -293,7 +293,7 @@ Indexes:
 
 ## Marking Codes and Serial Codes (`track_codes`)
 
-The table was moved from the `00001_init` migration to the `00005_logistics_tracking` migration. It now has a `serial_id` column to reference serials.
+It stores marking codes and serial codes. The `serial_id` column links a code to a serial.
 
 | Column | Type | Default | Description |
 |---|---|---|---|
@@ -326,7 +326,7 @@ Indexes:
 
 ## Marking Code Events (`track_code_events`)
 
-The table was moved from the `00001_init` migration to the `00005_logistics_tracking` migration. It stores an audit trail of item movement.
+It stores an audit trail of item movement.
 
 | Column | Type | Default | Description |
 |---|---|---|---|

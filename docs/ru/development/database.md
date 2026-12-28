@@ -142,16 +142,20 @@
 | `cell_id` | `integer` | `NULL` | Ссылка на ячейку (`cells.id`) |
 | `container_id` | `integer` | `NULL` | ID контейнера |
 | `item_id` | `integer` | `NULL` | ID товара |
+| `lot_id` | `bigint` | `NULL` | Задел для учета партий (`item_lots.id`). Сейчас не заполняется. Внешнего ключа нет |
+| `serial_id` | `bigint` | `NULL` | Задел для учета серий (`item_serials.id`). Внешнего ключа нет |
 | `quantity` | `integer` | `NULL` | Количество. Для прихода и расхода знак разный |
 | `created_by` | `integer` | `NULL` | ID пользователя, выполнившего операцию |
 
 Ограничение `chk_storage_location` требует, чтобы `whs_id` и `zone_id` были заполнены, а также был указан хотя бы один объект: `container_id` или `item_id`.
 
+Остатки и история движений уже разделяются по `lot_id` и `serial_id`. Оба разреза входят в группировки, фильтры точного остатка и курсоры пагинации. Поэтому одну и ту же номенклатуру в одной ячейке можно будет учитывать отдельно по партиям и сериям.
+
 Индексы:
 
-- `idx_storage_balance` — по `zone_id`, `cell_id`, `container_id`, `item_id`;
-- `idx_storage_item` — по `item_id`;
-- `idx_storage_container` — по `container_id`;
+- `idx_storage_balance` — по `zone_id`, `cell_id`, `container_id`, `item_id`, `lot_id`, `serial_id`, включает `quantity`;
+- `idx_storage_item` — по `item_id`, `lot_id`, `serial_id`;
+- `idx_storage_container` — по `container_id`, `lot_id`, `serial_id`;
 - `idx_storage_row_id` — по `row_id`.
 
 ## Агенты печати (`agents`)
@@ -227,3 +231,117 @@
 | `created_at` | `timestamptz` | `now()` | Дата создания |
 
 Индекс `idx_operations_inbox_created_at` — по `created_at`.
+
+## Справочник стран (`countries`)
+
+Статический справочник стран из миграции `00002_countries`. Заполняется при первом запуске. Названия хранятся на латинице (английский язык), переводов в базе нет.
+
+| Поле | Тип | По умолчанию | Описание |
+|---|---|---|---|
+| `id` | `serial` | — | Первичный ключ |
+| `code` | `varchar(2)` | — | Код страны ISO 3166-1 alpha-2. Уникальное значение |
+| `name` | `varchar(100)` | — | Название страны на английском языке |
+
+## Партии (`item_lots`)
+
+Минимальный справочник из миграции `00006_item_lots` для будущего учета партий. Модель партии еще не зафиксирована, поэтому таблица содержит только обязательные поля. Ссылки из `storage.lot_id` намеренно нет.
+
+| Поле | Тип | По умолчанию | Описание |
+|---|---|---|---|
+| `id` | `bigserial` | — | Первичный ключ |
+| `name` | `text` | — | Название или номер партии |
+
+## Серии (`item_serials`)
+
+Справочник серийных экземпляров из миграции `00003_item_serials` для будущего учета. Внешних ключей нет. Обязательные поля только `id` и `name`.
+
+| Поле | Тип | По умолчанию | Описание |
+|---|---|---|---|
+| `id` | `bigserial` | — | Первичный ключ |
+| `name` | `text` | — | Название или отображаемое значение серии |
+| `item_id` | `bigint` | `NULL` | ID номенклатуры |
+| `lot_id` | `bigint` | `NULL` | ID партии (`item_lots.id`) |
+| `serial_no` | `text` | `NULL` | Серийный номер |
+| `manufactured_at` | `date` | `NULL` | Дата производства |
+| `expires_at` | `date` | `NULL` | Срок годности |
+| `packaging` | `text` | `NULL` | Упаковка |
+| `country_id` | `integer` | `NULL` | ID страны (`countries.id`) |
+
+Индекс `idx_item_serials_item_id` — по `item_id`.
+
+## Транспортные упаковки (`logistic_units`)
+
+Таблица перенесена из миграции `00001_init` в миграцию `00005_logistics_tracking`. Хранит короба и палеты с кодами SSCC.
+
+| Поле | Тип | По умолчанию | Описание |
+|---|---|---|---|
+| `id` | `bigserial` | — | Первичный ключ |
+| `sscc` | `varchar(32)` | — | Код SSCC или внутренний код места. Уникальное значение |
+| `parent_id` | `bigint` | `NULL` | Родительская упаковка (`logistic_units.id`) |
+| `location_id` | `bigint` | `NULL` | Текущая ячейка хранения |
+| `unit_type` | `varchar(20)` | `'BOX'` | Тип упаковки: `PALLET`, `BOX`, `TOTE` |
+| `status` | `varchar(20)` | `'SEALED'` | Статус: `SEALED`, `OPENED`, `SHIPPED` |
+| `receipt_id` | `bigint` | `NULL` | Документ приемки |
+| `shipment_id` | `bigint` | `NULL` | Документ отгрузки |
+| `created_at` | `timestamptz` | `now()` | Дата создания |
+| `updated_at` | `timestamptz` | `now()` | Дата изменения |
+
+Индексы:
+
+- `idx_logistic_units_location` — по `location_id`;
+- `idx_logistic_units_parent` — по `parent_id`.
+
+## Коды маркировки и серийные коды (`track_codes`)
+
+Таблица перенесена из миграции `00001_init` в миграцию `00005_logistics_tracking`. В нее добавлено поле `serial_id` для связи с сериями.
+
+| Поле | Тип | По умолчанию | Описание |
+|---|---|---|---|
+| `id` | `bigserial` | — | Первичный ключ |
+| `product_id` | `bigint` | — | ID товара |
+| `serial_id` | `bigint` | `NULL` | ID серии (`item_serials.id`). Внешнего ключа нет |
+| `code_type` | `varchar(20)` | `'GS1_DM'` | Тип кода: `GS1_DM`, `SERIAL`, `IMEI` |
+| `unique_key` | `varchar(128)` | — | Нормализованный уникальный ключ кода. Уникальное значение |
+| `raw_code` | `text` | — | Полная строка кода |
+| `gtin` | `varchar(14)` | `NULL` | GTIN из AI (01) |
+| `serial_number` | `varchar(64)` | `NULL` | Серийный номер из AI (21) |
+| `batch_lot` | `varchar(32)` | `NULL` | Номер партии из AI (10) |
+| `expiry_date` | `date` | `NULL` | Срок годности из AI (17) |
+| `logistic_unit_id` | `bigint` | `NULL` | Упаковка (`logistic_units.id`) |
+| `location_id` | `bigint` | `NULL` | Ячейка хранения |
+| `status` | `varchar(20)` | `'IN_STOCK'` | Статус кода |
+| `receipt_id` | `bigint` | `NULL` | Документ приемки |
+| `shipment_id` | `bigint` | `NULL` | Документ отгрузки |
+| `created_at` | `timestamptz` | `now()` | Дата создания |
+| `updated_at` | `timestamptz` | `now()` | Дата изменения |
+
+Индексы:
+
+- `idx_track_codes_product_status` — по `product_id`, `status`;
+- `idx_track_codes_shipment` — по `shipment_id`;
+- `idx_track_codes_receipt` — по `receipt_id`;
+- `idx_track_codes_logistic_unit` — по `logistic_unit_id`;
+- `idx_track_codes_gtin` — по `gtin`;
+- `idx_track_codes_serial_id` — по `serial_id`.
+
+## События кодов маркировки (`track_code_events`)
+
+Таблица перенесена из миграции `00001_init` в миграцию `00005_logistics_tracking`. Хранит аудит движения экземпляров.
+
+| Поле | Тип | По умолчанию | Описание |
+|---|---|---|---|
+| `id` | `bigserial` | — | Первичный ключ |
+| `track_code_id` | `bigint` | — | Ссылка на код (`track_codes.id`). При удалении кода события удаляются |
+| `event_type` | `varchar(30)` | — | Тип события |
+| `old_status` | `varchar(20)` | `NULL` | Старый статус |
+| `new_status` | `varchar(20)` | — | Новый статус |
+| `doc_type` | `varchar(30)` | `NULL` | Тип документа |
+| `doc_id` | `bigint` | `NULL` | ID документа |
+| `location_id` | `bigint` | `NULL` | Ячейка хранения |
+| `user_id` | `bigint` | `NULL` | ID пользователя |
+| `created_at` | `timestamptz` | `now()` | Дата события |
+
+Индексы:
+
+- `idx_track_code_events_code_id` — по `track_code_id`;
+- `idx_track_code_events_doc` — по `doc_type`, `doc_id`.

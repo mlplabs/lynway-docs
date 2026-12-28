@@ -142,16 +142,20 @@ This table stores all stock changes.
 | `cell_id` | `integer` | `NULL` | Reference to the cell (`cells.id`) |
 | `container_id` | `integer` | `NULL` | Container ID |
 | `item_id` | `integer` | `NULL` | Item ID |
+| `lot_id` | `bigint` | `NULL` | Reserved for lots (`item_lots.id`). Not filled yet. There is no foreign key |
+| `serial_id` | `bigint` | `NULL` | Reserved for serials (`item_serials.id`). There is no foreign key |
 | `quantity` | `integer` | `NULL` | Quantity. Receipt and issue have opposite signs |
 | `created_by` | `integer` | `NULL` | ID of the user who performed the operation |
 
 The `chk_storage_location` constraint requires `whs_id` and `zone_id` to be filled, and at least one object to be specified: `container_id` or `item_id`.
 
+Balances and movement history are already split by `lot_id` and `serial_id`. Both dimensions are included in groupings, exact balance filters, and pagination cursors. This will allow the same item in the same cell to be tracked separately by lot and serial.
+
 Indexes:
 
-- `idx_storage_balance` — on `zone_id`, `cell_id`, `container_id`, `item_id`;
-- `idx_storage_item` — on `item_id`;
-- `idx_storage_container` — on `container_id`;
+- `idx_storage_balance` — on `zone_id`, `cell_id`, `container_id`, `item_id`, `lot_id`, `serial_id`, includes `quantity`;
+- `idx_storage_item` — on `item_id`, `lot_id`, `serial_id`;
+- `idx_storage_container` — on `container_id`, `lot_id`, `serial_id`;
 - `idx_storage_row_id` — on `row_id`.
 
 ## Print Agents (`agents`)
@@ -227,3 +231,117 @@ This table stores responses to requests with the `Idempotency-Key` header.
 | `created_at` | `timestamptz` | `now()` | Creation date |
 
 The `idx_operations_inbox_created_at` index — on `created_at`.
+
+## Countries (`countries`)
+
+Static country reference table from the `00002_countries` migration. It is filled on the first start. Names are stored in Latin script (English); there are no translations in the database.
+
+| Column | Type | Default | Description |
+|---|---|---|---|
+| `id` | `serial` | — | Primary key |
+| `code` | `varchar(2)` | — | ISO 3166-1 alpha-2 country code. Unique value |
+| `name` | `varchar(100)` | — | Country name in English |
+
+## Lots (`item_lots`)
+
+Minimal reference table from the `00006_item_lots` migration for future lot tracking. The lot model is not fixed yet, so the table contains only required fields. There is intentionally no reference from `storage.lot_id`.
+
+| Column | Type | Default | Description |
+|---|---|---|---|
+| `id` | `bigserial` | — | Primary key |
+| `name` | `text` | — | Lot name or number |
+
+## Serials (`item_serials`)
+
+Reference table for serialized items from the `00003_item_serials` migration for future tracking. There are no foreign keys. Only `id` and `name` are required.
+
+| Column | Type | Default | Description |
+|---|---|---|---|
+| `id` | `bigserial` | — | Primary key |
+| `name` | `text` | — | Serial display name or value |
+| `item_id` | `bigint` | `NULL` | Item ID |
+| `lot_id` | `bigint` | `NULL` | Lot ID (`item_lots.id`) |
+| `serial_no` | `text` | `NULL` | Serial number |
+| `manufactured_at` | `date` | `NULL` | Manufacture date |
+| `expires_at` | `date` | `NULL` | Expiry date |
+| `packaging` | `text` | `NULL` | Packaging |
+| `country_id` | `integer` | `NULL` | Country ID (`countries.id`) |
+
+The `idx_item_serials_item_id` index — on `item_id`.
+
+## Logistic Units (`logistic_units`)
+
+The table was moved from the `00001_init` migration to the `00005_logistics_tracking` migration. It stores boxes and pallets with SSCC codes.
+
+| Column | Type | Default | Description |
+|---|---|---|---|
+| `id` | `bigserial` | — | Primary key |
+| `sscc` | `varchar(32)` | — | SSCC code or internal location code. Unique value |
+| `parent_id` | `bigint` | `NULL` | Parent package (`logistic_units.id`) |
+| `location_id` | `bigint` | `NULL` | Current storage cell |
+| `unit_type` | `varchar(20)` | `'BOX'` | Package type: `PALLET`, `BOX`, `TOTE` |
+| `status` | `varchar(20)` | `'SEALED'` | Status: `SEALED`, `OPENED`, `SHIPPED` |
+| `receipt_id` | `bigint` | `NULL` | Receipt document |
+| `shipment_id` | `bigint` | `NULL` | Shipment document |
+| `created_at` | `timestamptz` | `now()` | Creation date |
+| `updated_at` | `timestamptz` | `now()` | Change date |
+
+Indexes:
+
+- `idx_logistic_units_location` — on `location_id`;
+- `idx_logistic_units_parent` — on `parent_id`.
+
+## Marking Codes and Serial Codes (`track_codes`)
+
+The table was moved from the `00001_init` migration to the `00005_logistics_tracking` migration. It now has a `serial_id` column to reference serials.
+
+| Column | Type | Default | Description |
+|---|---|---|---|
+| `id` | `bigserial` | — | Primary key |
+| `product_id` | `bigint` | — | Item ID |
+| `serial_id` | `bigint` | `NULL` | Serial ID (`item_serials.id`). There is no foreign key |
+| `code_type` | `varchar(20)` | `'GS1_DM'` | Code type: `GS1_DM`, `SERIAL`, `IMEI` |
+| `unique_key` | `varchar(128)` | — | Normalized unique code key. Unique value |
+| `raw_code` | `text` | — | Full code string |
+| `gtin` | `varchar(14)` | `NULL` | GTIN from AI (01) |
+| `serial_number` | `varchar(64)` | `NULL` | Serial number from AI (21) |
+| `batch_lot` | `varchar(32)` | `NULL` | Lot number from AI (10) |
+| `expiry_date` | `date` | `NULL` | Expiry date from AI (17) |
+| `logistic_unit_id` | `bigint` | `NULL` | Package (`logistic_units.id`) |
+| `location_id` | `bigint` | `NULL` | Storage cell |
+| `status` | `varchar(20)` | `'IN_STOCK'` | Code status |
+| `receipt_id` | `bigint` | `NULL` | Receipt document |
+| `shipment_id` | `bigint` | `NULL` | Shipment document |
+| `created_at` | `timestamptz` | `now()` | Creation date |
+| `updated_at` | `timestamptz` | `now()` | Change date |
+
+Indexes:
+
+- `idx_track_codes_product_status` — on `product_id`, `status`;
+- `idx_track_codes_shipment` — on `shipment_id`;
+- `idx_track_codes_receipt` — on `receipt_id`;
+- `idx_track_codes_logistic_unit` — on `logistic_unit_id`;
+- `idx_track_codes_gtin` — on `gtin`;
+- `idx_track_codes_serial_id` — on `serial_id`.
+
+## Marking Code Events (`track_code_events`)
+
+The table was moved from the `00001_init` migration to the `00005_logistics_tracking` migration. It stores an audit trail of item movement.
+
+| Column | Type | Default | Description |
+|---|---|---|---|
+| `id` | `bigserial` | — | Primary key |
+| `track_code_id` | `bigint` | — | Reference to a code (`track_codes.id`). Events are deleted with the code |
+| `event_type` | `varchar(30)` | — | Event type |
+| `old_status` | `varchar(20)` | `NULL` | Previous status |
+| `new_status` | `varchar(20)` | — | New status |
+| `doc_type` | `varchar(30)` | `NULL` | Document type |
+| `doc_id` | `bigint` | `NULL` | Document ID |
+| `location_id` | `bigint` | `NULL` | Storage cell |
+| `user_id` | `bigint` | `NULL` | User ID |
+| `created_at` | `timestamptz` | `now()` | Event date |
+
+Indexes:
+
+- `idx_track_code_events_code_id` — on `track_code_id`;
+- `idx_track_code_events_doc` — on `doc_type`, `doc_id`.

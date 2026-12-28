@@ -41,12 +41,6 @@ This section helps you start Lynway WMS locally.
    make run
    ```
 
-   You can also run the service without `make`:
-
-   ```bash
-   go run ./cmd/lynway-wms
-   ```
-
 On the first start the service creates tables and initial data by itself: a warehouse, system zones, and the `admin` user with the `admin` password.
 
 ## What to Open After Startup

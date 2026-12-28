@@ -28,14 +28,13 @@ DB_NAME=wms_db
 Сервис можно запустить из исходников:
 
 ```bash
-go run ./cmd/lynway-wms
+make run
 ```
 
 Или собрать бинарник и запустить его:
 
 ```bash
-go build -o ./.build/lynway-wms ./cmd/lynway-wms
-./.build/lynway-wms
+make build
 ```
 
 Файл `.env` в рабочем каталоге загружается автоматически.

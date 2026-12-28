@@ -28,14 +28,13 @@ If you use `docker-compose.yml` from the repository, the database and user are a
 You can run the service from source:
 
 ```bash
-go run ./cmd/lynway-wms
+make run
 ```
 
 Or build a binary and run it:
 
 ```bash
-go build -o ./.build/lynway-wms ./cmd/lynway-wms
-./.build/lynway-wms
+make build
 ```
 
 The `.env` file in the working directory is loaded automatically.

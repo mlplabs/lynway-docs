@@ -21,7 +21,7 @@ DB_PASSWORD=wms_pass
 DB_NAME=wms_db
 ```
 
-If you use `docker-compose.yml` from the repository, the database and user are already configured, and the database port is published on `5001`.
+If you use `docker-compose.yml` from the repository, the database and user are already configured, and the database port is published on `5432`.
 
 ## Running the Whole Stack in Docker
 

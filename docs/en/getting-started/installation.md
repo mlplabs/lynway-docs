@@ -23,9 +23,21 @@ DB_NAME=wms_db
 
 If you use `docker-compose.yml` from the repository, the database and user are already configured, and the database port is published on `5001`.
 
-## Starting the Service
+## Running the Whole Stack in Docker
 
-You can run the service from source:
+The repository's `docker-compose.yml` can start the database, migrations, and application with the web UI built inside the image:
+
+```bash
+docker compose --profile ce up -d --build
+```
+
+Without a profile (`docker compose up -d`), only the database and migrations are started.
+
+The application image builds the frontend and the Go service inside Docker, so Node.js and Go are not needed on the host. Service data and the database are stored in Docker volumes.
+
+## Starting the Service from Source
+
+If the database is already started with `docker compose up -d`, run the service from source:
 
 ```bash
 make run

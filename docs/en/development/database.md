@@ -158,15 +158,28 @@ Indexes:
 - `idx_storage_container` — on `container_id`, `lot_id`, `serial_id`;
 - `idx_storage_row_id` — on `row_id`.
 
-## Print Agents (`agents`)
+## Agents (`agents`)
+
+Agents are local executors: printing, equipment, sensors, and other external devices. Agents use their own token without JWT.
 
 | Column | Type | Default | Description |
 |---|---|---|---|
 | `id` | `bigserial` | — | Primary key |
 | `name` | `varchar(100)` | `NULL` | Agent name |
+| `type` | `varchar(32)` | `'print'` | Agent type: `print`, `device`, `sensor`, `executor`, `custom`, or a custom value |
+| `description` | `text` | `NULL` | Agent description |
+| `is_active` | `boolean` | `true` | Agent is active. An inactive agent cannot authenticate |
+| `last_seen_at` | `timestamptz` | `NULL` | Time of the last agent request |
 | `created_by` | `integer` | `NULL` | ID of the user who created the record |
 | `updated_by` | `integer` | `NULL` | ID of the user who changed the record |
-| `token` | `text` | `NULL` | Agent access token. Unique value |
+| `token` | `text` | `NULL` | Agent access token. Unique value. Shown once on creation and token rotation |
+| `created_at` | `timestamptz` | `now()` | Creation date |
+| `updated_at` | `timestamptz` | `now()` | Change date |
+
+Indexes:
+
+- `idx_agents_type` — on `type`;
+- `idx_agents_active` — on `is_active`.
 
 ## Printers (`printers`)
 
@@ -176,12 +189,13 @@ Indexes:
 | `agent_id` | `text` | — | Print agent ID |
 | `cups_name` | `text` | — | Printer name in CUPS |
 | `display_name` | `text` | — | Printer display name |
+| `type` | `varchar(32)` | `'thermal'` | Printer type: `thermal` — labels, `document` — A4 documents |
 | `is_online` | `boolean` | `true` | Printer is online |
 | `last_seen_at` | `timestamptz` | `now()` | Time of the last agent response |
 | `created_by` | `integer` | `NULL` | ID of the user who created the record |
 | `updated_by` | `integer` | `NULL` | ID of the user who changed the record |
 
-The `agent_id`, `cups_name` pair must be unique.
+The `agent_id`, `cups_name` pair must be unique. The `idx_printers_type` index — on `type`.
 
 ## Print Jobs (`print_jobs`)
 
@@ -189,7 +203,7 @@ The `agent_id`, `cups_name` pair must be unique.
 |---|---|---|---|
 | `id` | `bigserial` | — | Primary key |
 | `printer_id` | `integer` | `NULL` | Reference to the printer (`printers.id`) |
-| `print_type` | `integer` | `NULL` | Print type: `1` — A4, `2` — thermal printer |
+| `print_type` | `integer` | `NULL` | Print job type: `1` — standard label |
 | `payload_type` | `varchar(10)` | `NULL` | Data type for printing: `PDF`, `PNG`, `RAW` |
 | `payload_data` | `bytea` | `NULL` | Data to print |
 | `entity_type_id` | `integer` | `NULL` | Object type if the agent builds the label itself |
@@ -214,10 +228,24 @@ On the first start the service creates the `admin` user with the `admin` passwor
 | `password_hash` | `text` | `NULL` | Password hash. Can be `NULL` if a password is not required or external JWT is used |
 | `external_sub` | `text` | `NULL` | User ID in an external system. Unique value |
 | `is_active` | `boolean` | `true` | User is active |
+| `must_change_password` | `boolean` | `false` | Ask the user to change the password on sign-in |
 | `created_at` | `timestamptz` | `now()` | Creation date |
 | `updated_at` | `timestamptz` | `now()` | Change date |
 | `created_by` | `integer` | `NULL` | ID of the user who created the record |
 | `updated_by` | `integer` | `NULL` | ID of the user who changed the record |
+
+## User Settings (`user_settings`)
+
+This table stores user settings and has a one-to-one relation with `users`: the primary key and foreign key is `user_id`. A record is created when settings are saved for the first time.
+
+| Column | Type | Default | Description |
+|---|---|---|---|
+| `user_id` | `integer` | — | Primary key and reference to the user (`users.id`). Settings are deleted with the user |
+| `thermal_printer_id` | `integer` | `NULL` | Default thermal printer for labels (`printers.id`) |
+| `document_printer_id` | `integer` | `NULL` | Default regular printer for A4 documents (`printers.id`) |
+| `updated_at` | `timestamptz` | `now()` | Change date |
+
+If a printer is not selected or the reference is cleared, the system uses the default printer: the first matching printer of the required type (online printers take priority over offline ones). In `AUTH_MODE=none` (Zero Config) there is no user record, and default printers are always used.
 
 ## Operation Idempotency (`operations_inbox`)
 

@@ -13,7 +13,16 @@ An unknown `AUTH_MODE` value fails service startup.
 A client must not know which mechanism checks the login and password. It relies only on two flags:
 
 - **`GET /api/v1/system/info`** — fields `auth_enabled` and `require_password`. If `auth_enabled = false`, authentication is not required. A password is requested only when `require_password = true`.
-- **`POST /api/v1/auth/login`** — accepts `{ "login": "...", "password": "..." }` (the password can be omitted if `require_password = false`) and returns `{ "token": "...", "user": { "id": 1, "name": "..." } }`.
+- **`POST /api/v1/auth/login`** — accepts `{ "login": "...", "password": "..." }` (the password can be omitted if `require_password = false`) and returns `{ "token": "...", "user": { "id": 1, "name": "...", "must_change_password": false } }`.
 - Protected requests pass the token in the `Authorization: Bearer <token>` header.
+- **`GET /api/v1/me`** returns the user profile (including `must_change_password`), the user's `settings` (`thermal_printer_id`, `document_printer_id`), and the available `printers` (`id`, `name`, `type`, `is_online`). When the `must_change_password` flag is set, the UI suggests changing the password but does not block work. `GET /api/v1/auth/me` returns the same profile for compatibility.
+- **`GET /api/v1/me/settings`** returns the current user's effective settings. **`PATCH /api/v1/me/settings`** accepts `{ "thermal_printer_id": 1, "document_printer_id": null }` and saves the printer selection in the profile. `null` clears the selection. If a printer is not selected, the default printer is returned: the first matching printer of the required type (online printers take priority over offline ones). In `AUTH_MODE=none` settings are not saved, and default printers are always used.
+- **`POST /api/v1/auth/change-password`** accepts `{ "current_password": "...", "new_password": "..." }` and changes the current user's password. After the change the `must_change_password` flag is reset.
+
+The administrator sets the password in the "Users" section. Password requirements depend on the base `AUTH_REQUIRE_PASSWORD` setting: if password checking is enabled, a user without a password cannot sign in.
+
+## Agents
+
+Agents are local executors (printing, equipment, sensors, and others). They do not use JWT: an agent sends its token in the `X-Access-Token` header. The token is generated when an agent is created in the "Agents" section and is shown once. It can be rotated; after rotation the old token stops working. An inactive agent cannot authenticate. Every successful request updates the agent's last activity time.
 
 In local mode the token is issued with `aud` equal to `AUTH_JWT_AUDIENCE` when the variable is set, and is verified with the same value.

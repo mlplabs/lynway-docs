@@ -158,15 +158,28 @@
 - `idx_storage_container` — по `container_id`, `lot_id`, `serial_id`;
 - `idx_storage_row_id` — по `row_id`.
 
-## Агенты печати (`agents`)
+## Агенты (`agents`)
+
+Агенты — локальные исполнители: печать, оборудование, датчики и другие внешние устройства. Агенты работают по собственному токену без JWT.
 
 | Поле | Тип | По умолчанию | Описание |
 |---|---|---|---|
 | `id` | `bigserial` | — | Первичный ключ |
 | `name` | `varchar(100)` | `NULL` | Название агента |
+| `type` | `varchar(32)` | `'print'` | Тип агента: `print`, `device`, `sensor`, `executor`, `custom` или свое значение |
+| `description` | `text` | `NULL` | Описание агента |
+| `is_active` | `boolean` | `true` | Агент активен. Неактивный агент не может авторизоваться |
+| `last_seen_at` | `timestamptz` | `NULL` | Время последнего обращения агента |
 | `created_by` | `integer` | `NULL` | ID пользователя, создавшего запись |
 | `updated_by` | `integer` | `NULL` | ID пользователя, изменившего запись |
-| `token` | `text` | `NULL` | Токен доступа агента. Уникальное значение |
+| `token` | `text` | `NULL` | Токен доступа агента. Уникальное значение. Показывается один раз при создании и смене токена |
+| `created_at` | `timestamptz` | `now()` | Дата создания |
+| `updated_at` | `timestamptz` | `now()` | Дата изменения |
+
+Индексы:
+
+- `idx_agents_type` — по `type`;
+- `idx_agents_active` — по `is_active`.
 
 ## Принтеры (`printers`)
 
@@ -176,12 +189,13 @@
 | `agent_id` | `text` | — | ID агента печати |
 | `cups_name` | `text` | — | Имя принтера в CUPS |
 | `display_name` | `text` | — | Отображаемое имя принтера |
+| `type` | `varchar(32)` | `'thermal'` | Тип принтера: `thermal` — этикетки, `document` — документы A4 |
 | `is_online` | `boolean` | `true` | Принтер на связи |
 | `last_seen_at` | `timestamptz` | `now()` | Время последнего ответа агента |
 | `created_by` | `integer` | `NULL` | ID пользователя, создавшего запись |
 | `updated_by` | `integer` | `NULL` | ID пользователя, изменившего запись |
 
-Пара `agent_id`, `cups_name` должна быть уникальной.
+Пара `agent_id`, `cups_name` должна быть уникальной. Индекс `idx_printers_type` — по `type`.
 
 ## Задания печати (`print_jobs`)
 
@@ -189,7 +203,7 @@
 |---|---|---|---|
 | `id` | `bigserial` | — | Первичный ключ |
 | `printer_id` | `integer` | `NULL` | Ссылка на принтер (`printers.id`) |
-| `print_type` | `integer` | `NULL` | Тип печати: `1` — A4, `2` — термопринтер |
+| `print_type` | `integer` | `NULL` | Тип задания печати: `1` — стандартная этикетка |
 | `payload_type` | `varchar(10)` | `NULL` | Тип данных для печати: `PDF`, `PNG`, `RAW` |
 | `payload_data` | `bytea` | `NULL` | Данные для печати |
 | `entity_type_id` | `integer` | `NULL` | Тип объекта, если агент формирует этикетку сам |
@@ -214,10 +228,24 @@
 | `password_hash` | `text` | `NULL` | Хеш пароля. Может быть `NULL`, если пароль не требуется или используется внешний JWT |
 | `external_sub` | `text` | `NULL` | ID пользователя во внешней системе. Уникальное значение |
 | `is_active` | `boolean` | `true` | Пользователь активен |
+| `must_change_password` | `boolean` | `false` | Рекомендуется попросить пользователя сменить пароль при входе |
 | `created_at` | `timestamptz` | `now()` | Дата создания |
 | `updated_at` | `timestamptz` | `now()` | Дата изменения |
 | `created_by` | `integer` | `NULL` | ID пользователя, создавшего запись |
 | `updated_by` | `integer` | `NULL` | ID пользователя, изменившего запись |
+
+## Настройки пользователей (`user_settings`)
+
+Таблица хранит пользовательские настройки и связана с `users` один к одному: первичный ключ и внешний ключ — `user_id`. Запись создается при первом сохранении настроек.
+
+| Поле | Тип | По умолчанию | Описание |
+|---|---|---|---|
+| `user_id` | `integer` | — | Первичный ключ и ссылка на пользователя (`users.id`). При удалении пользователя настройки удаляются |
+| `thermal_printer_id` | `integer` | `NULL` | Термопринтер по умолчанию для этикеток (`printers.id`) |
+| `document_printer_id` | `integer` | `NULL` | Обычный принтер по умолчанию для документов A4 (`printers.id`) |
+| `updated_at` | `timestamptz` | `now()` | Дата изменения |
+
+Если принтер не выбран или ссылка очищена, система использует принтер по умолчанию: первый подходящий по типу принтер (в сети предпочтительнее офлайн). В режиме `AUTH_MODE=none` (Zero Config) пользовательской записи нет, всегда используются принтеры по умолчанию.
 
 ## Идемпотентность операций (`operations_inbox`)
 

@@ -52,9 +52,39 @@ If `AUTH_JWT_SECRET` is not set, the service generates a random secret on the fi
 
 ## Data Storage
 
+Item photos can be stored locally or in an S3-compatible storage such as MinIO. The mode is set by `STORAGE_MODE`.
+
 | Variable | Default | Description |
 |---|---|---|
-| `STORAGE_BASE_DIR` | `./.data` | Service data directory. It stores images and the generated JWT secret |
+| `STORAGE_MODE` | `local` | Image storage mode: `local` or `s3` |
+| `STORAGE_BASE_DIR` | `./.data` | Service data directory. It stores images (in `local` mode) and the generated JWT secret |
+| `STORAGE_IMAGES_PATH` | `/images` | Images subdirectory inside `STORAGE_BASE_DIR`. Used in `local` mode only |
+
+In both modes the database stores the same relative path in the form `items/<item id>/<uuid>.<extension>`. In local mode it is resolved relative to `STORAGE_BASE_DIR/STORAGE_IMAGES_PATH`; in `s3` mode it is resolved relative to the bucket root. Therefore, to switch modes, copy the files between the directory and the bucket while preserving the path structure.
+
+### S3 Storage
+
+Used when `STORAGE_MODE=s3`. On startup the service checks whether the bucket exists and creates it if missing (the corresponding permissions are required).
+
+| Variable | Default | Description |
+|---|---|---|
+| `STORAGE_S3_ENDPOINT` | not set | S3-compatible service address without a scheme, for example `localhost:9000` or `s3.example.com`. Required in `s3` mode |
+| `STORAGE_S3_BUCKET` | not set | Bucket name for images. Required in `s3` mode |
+| `STORAGE_S3_REGION` | `us-east-1` | S3 region |
+| `STORAGE_S3_ACCESS_KEY_ID` | not set | Access key ID |
+| `STORAGE_S3_SECRET_ACCESS_KEY` | not set | Secret access key |
+| `STORAGE_S3_USE_SSL` | `true` | Use HTTPS when connecting to S3 |
+
+Example `.env` for MinIO:
+
+```dotenv
+STORAGE_MODE=s3
+STORAGE_S3_ENDPOINT=localhost:9000
+STORAGE_S3_BUCKET=wms-images
+STORAGE_S3_ACCESS_KEY_ID=minioadmin
+STORAGE_S3_SECRET_ACCESS_KEY=minioadmin
+STORAGE_S3_USE_SSL=false
+```
 
 ## Warehouse Parameters
 

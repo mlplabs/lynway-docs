@@ -69,9 +69,9 @@ After startup, check the following:
 
 ## Service Data
 
-By default the service stores data in `./.data` (the `STORAGE_BASE_DIR` variable). This directory contains uploaded images and the generated JWT secret.
+By default the service stores data in `./.data` (the `STORAGE_BASE_DIR` variable). This directory contains uploaded images and the generated JWT secret. Uploaded images can also be stored in an S3-compatible storage instead of the local directory — see [Data Storage](configuration.md#data-storage).
 
-Keep this directory when updating or moving the service.
+Keep this directory when updating or moving the service (or keep the S3 bucket with images when using S3 mode).
 
 ## Upgrade
 
@@ -79,4 +79,4 @@ Keep this directory when updating or moving the service.
 2. Restart the service.
 3. On startup the service applies new migrations automatically.
 
-Before upgrading, it is recommended to back up the database and the `.data` directory.
+Before upgrading, it is recommended to back up the database and the `.data` directory (or the S3 bucket with images).

@@ -53,6 +53,8 @@ plugins:
             - User Guide:
                 - Overview: user-guide/index.md
                 - Warehouse Topology: user-guide/topology.md
+                - Print Templates: user-guide/print-templates.md
+                - Template JSON Format: user-guide/template-format.md
             - Development:
                 - Overview: development/index.md
                 - Architecture: development/architecture.md
@@ -75,6 +77,8 @@ plugins:
             - Руководство пользователя:
                 - Обзор: user-guide/index.md
                 - Топология склада: user-guide/topology.md
+                - Шаблоны печати: user-guide/print-templates.md
+                - Формат JSON-шаблона: user-guide/template-format.md
             - Разработка:
                 - Обзор: development/index.md
                 - Архитектура: development/architecture.md

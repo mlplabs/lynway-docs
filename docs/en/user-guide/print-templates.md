@@ -82,15 +82,13 @@ Preview is server-side validation of the template plus a schematic SVG layout. I
 
 ## Binding to a Print Type
 
-The catalog itself has no "default template" flag. A print type is bound to a template in print settings using the inherited setting `print.template.<print_type>`, for example `print.template.cell.label`. The setting value is the template ID from the catalog.
+The catalog itself has no "default template" flag. A print type is bound to a template in the system print settings using the setting `print.template.<print_type>`, for example `print.template.cell.label`. The setting value is the template ID from the catalog.
 
 - After the first start, each print type is already bound to its initial template.
 - If the setting is absent, no template is selected for that print type: the system does not silently substitute another template.
 - An explicit `null` value means "template disabled" and also does not trigger substitution of another template.
 - The template must match the print type. If the setting points to a template of another type or to a deleted template, printing fails with an error instead of using another template.
 - Cloning and editing a template do not change the binding. To use a new template, assign it to the required print type in print settings.
-
-Print settings are inherited according to the regular WMS rules: base, preset, and workplace. Therefore, a template can be set both globally and separately for a zone or workplace, if print settings support it.
 
 ## Template and Print Job
 

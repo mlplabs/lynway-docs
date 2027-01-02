@@ -216,6 +216,28 @@ The `agent_id`, `cups_name` pair must be unique. The `idx_printers_type` index �
 
 The `idx_print_jobs_status` index — on `printer_id`, `status`, `created_at`.
 
+## Print Templates (`print_templates`)
+
+Catalog of current print templates. There is no version history: editing a template overwrites it. Reproducibility of already created jobs is provided by a template snapshot stored inside the job.
+
+| Column | Type | Default | Description |
+|---|---|---|---|
+| `id` | `serial` | — | Primary key |
+| `name` | `text` | — | Template name. Must not be empty |
+| `print_type` | `varchar(64)` | — | Internal print type: `cell.label`, `item.label`, `container.label`, `employee.badge`, `document.a4` |
+| `body` | `jsonb` | — | JSON print template |
+| `media_kind` | `varchar(32)` | — | Media kind: `label` or `document` |
+| `width_mm` | `double precision` | — | Media width in millimeters, greater than 0 |
+| `height_mm` | `double precision` | — | Media height in millimeters, greater than 0 |
+| `created_at` | `timestamptz` | `now()` | Creation date |
+| `updated_at` | `timestamptz` | `now()` | Change date |
+| `created_by` | `integer` | `NULL` | ID of the user who created the template |
+| `updated_by` | `integer` | `NULL` | ID of the user who changed the template |
+
+The `idx_print_templates_print_type` index — on `print_type`.
+
+Migration `00011_print_templates` creates five system templates and the base `print.template.<print_type>` keys in `workconfig_base` once. Existing administrator values are not overwritten; after the migration the application does not restore deleted or changed templates.
+
 ## Users (`users`)
 
 On the first start the service creates the `admin` user with the `admin` password. The user name depends on `DEFAULT_LANG`: `Администратор` for `ru` or `Administrator` for `en`.
@@ -234,18 +256,54 @@ On the first start the service creates the `admin` user with the `admin` passwor
 | `created_by` | `integer` | `NULL` | ID of the user who created the record |
 | `updated_by` | `integer` | `NULL` | ID of the user who changed the record |
 
-## User Settings (`user_settings`)
+## Settings (`workconfig_base`, `workconfig_presets`, `workconfig_user_sets`)
 
-This table stores user settings and has a one-to-one relation with `users`: the primary key and foreign key is `user_id`. A record is created when settings are saved for the first time.
+Settings are stored sparsely in layers `base → user set`. Values are JSONB objects: a key means an override, a missing key means inheritance, and an explicit `null` is a separate value (for example, "auto" or "disabled").
+
+A preset is a named value template that does not participate in inheritance. Its values can be copied into an existing user set or used to create a new user set; after copying, the set is independent of the preset.
+
+### Base Layer (`workconfig_base`)
+
+System-wide settings. The table always contains a single row with `id = 1`.
 
 | Column | Type | Default | Description |
 |---|---|---|---|
-| `user_id` | `integer` | — | Primary key and reference to the user (`users.id`). Settings are deleted with the user |
-| `thermal_printer_id` | `integer` | `NULL` | Default thermal printer for labels (`printers.id`) |
-| `document_printer_id` | `integer` | `NULL` | Default regular printer for A4 documents (`printers.id`) |
+| `id` | `smallint` | `1` | Primary key. Only `1` is allowed |
+| `values` | `jsonb` | `'{}'` | Sparse base values |
 | `updated_at` | `timestamptz` | `now()` | Change date |
 
-If a printer is not selected or the reference is cleared, the system uses the default printer: the first matching printer of the required type (online printers take priority over offline ones). In `AUTH_MODE=none` (Zero Config) there is no user record, and default printers are always used.
+### Presets (`workconfig_presets`)
+
+Named settings templates for copying into user sets. A preset has no parent; nested presets are not supported.
+
+| Column | Type | Default | Description |
+|---|---|---|---|
+| `id` | `serial` | — | Primary key |
+| `name` | `text` | — | Preset name. Must not be empty |
+| `values` | `jsonb` | `'{}'` | Sparse preset values |
+| `created_at` | `timestamptz` | `now()` | Creation date |
+| `updated_at` | `timestamptz` | `now()` | Change date |
+
+The `CHECK (btrim(name) <> '')` constraint does not allow an empty name.
+
+### User Sets (`workconfig_user_sets`)
+
+Named user settings sets that inherit from the base layer. A user can have multiple sets; regular operations currently use the set named `default`.
+
+| Column | Type | Default | Description |
+|---|---|---|---|
+| `id` | `serial` | — | Primary key |
+| `user_id` | `integer` | — | Reference to the user (`users.id`). Deleted with the user |
+| `name` | `text` | `'default'` | Set name. Must not be empty |
+| `values` | `jsonb` | `'{}'` | Sparse set values |
+| `created_at` | `timestamptz` | `now()` | Creation date |
+| `updated_at` | `timestamptz` | `now()` | Change date |
+
+The `CHECK (btrim(name) <> '')` constraint does not allow an empty name. The `UNIQUE (user_id, name)` constraint prevents two sets with the same name for one user.
+
+Migration `00010_workconfig` creates these tables and drops the former `user_settings` table; no old data is migrated.
+
+Planned: a separate `settings` table for system settings outside `workconfig`. It does not exist yet and must not overlap with `workconfig` keys.
 
 ## Operation Idempotency (`operations_inbox`)
 
